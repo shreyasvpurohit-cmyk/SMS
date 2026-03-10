@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shared Online Editor</title>
+<style>
+body { font-family: Arial; text-align:center; margin:40px; background:#f4f4f4; }
+textarea { width:90%; height:300px; font-family:monospace; }
+#editor { display:none; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<h2>Secure Shared Editor</h2>
+
+<div id="login">
+<input type="password" id="pass" placeholder="Enter passcode">
+<button onclick="login()">Enter</button>
+</div>
+
+<div id="editor">
+<textarea id="text"></textarea><br><br>
+<button onclick="save()">Save</button>
+<span id="status"></span>
+</div>
+
+<script>
+// ======== CONFIG ========
+const PASSCODE = "ming_love_angela";               // your password
+const BIN_ID = "69af89a843b1c97be9c76a43";          // replace with your JSONBin Bin ID
+const SECRET_KEY = "$2a$10$1WnvX..sO7aKDUqkcYlu2.VD02AInGIPY2aidcD./d6jIB.MMtcUa";  // replace with your JSONBin secret key
+// ========================
+
+function login() {
+    const p = document.getElementById("pass").value;
+    if(p === PASSCODE){
+        document.getElementById("login").style.display = "none";
+        document.getElementById("editor").style.display = "block";
+        load();
+    } else alert("Wrong passcode");
+}
+
+// Load text from JSONBin
+async function load() {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+        headers: { "X-Master-Key": SECRET_KEY }
+    });
+    const data = await res.json();
+    document.getElementById("text").value = data.record.text || "";
+}
+
+// Save text to JSONBin
+async function save() {
+    const text = document.getElementById("text").value;
+    document.getElementById("status").innerText = "Saving...";
+    await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": SECRET_KEY
+        },
+        body: JSON.stringify({ text })
+    });
+    document.getElementById("status").innerText = "Saved!";
+}
+</script>
+
+</body>
+</html>
